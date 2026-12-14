@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>REMEMBER — Memory-Driven AI Smart Home</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- TOP BAR -->
+    <header class="topbar card">
+      <div class="brand-block">
+        <div class="brand-row">
+          <span class="badge badge-yellow">CONCEPT v0.1</span>
+          <span class="badge badge-lime">LOCAL AI + MQTT</span>
+        </div>
+        <h1>REMEMBER</h1>
+        <p class="tagline">Your home remembers, learns and acts before you ask.</p>
+      </div>
+
+      <div class="context-controls">
+        <div class="control-group">
+          <label class="mono-label" for="memberSelect">HOUSEHOLD MEMBER</label>
+          <select id="memberSelect" class="brutal-select">
+            <option value="Alex">Alex (Work Pro)</option>
+            <option value="Maya">Maya (Student)</option>
+            <option value="Elena">Elena (Elderly)</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <span class="mono-label">HOME CONTEXT</span>
+          <button id="occupancyBtn" class="brutal-btn btn-lime" type="button">
+            OCCUPIED: YES
+          </button>
+        </div>
+
+        <div class="control-group">
+          <span class="mono-label">JOURNEY DAY</span>
+          <div class="day-stepper">
+            <span id="dayBadge" class="day-display">DAY 1</span>
+            <button id="nextDayBtn" class="brutal-btn btn-yellow" type="button">+1 DAY</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- JOURNEY PHASE STRIP -->
+    <section class="phase-strip" aria-label="Learning Journey Phases">
+      <div class="phase-pill" data-phase="learning">
+        <span class="phase-step">DAY 1–3</span>
+        <strong>LEARNING PHASE</strong>
+        <span>Observes repeated commands</span>
+      </div>
+      <div class="phase-pill" data-phase="proactive">
+        <span class="phase-step">DAY 4</span>
+        <strong>PROACTIVE PHASE</strong>
+        <span>Suggests new automation</span>
+      </div>
+      <div class="phase-pill" data-phase="automation">
+        <span class="phase-step">DAY 5+</span>
+        <strong>AUTOMATION PHASE</strong>
+        <span>Acts automatically with context</span>
+      </div>
+    </section>
+
+    <!-- PROACTIVE NOTIFICATION (APPEARS WHEN PATTERN DETECTED) -->
+    <section id="proactiveBanner" class="proactive-banner card hidden" aria-live="polite">
+      <div class="proactive-tag">PHONE NOTIFICATION · NEW HABIT DETECTED</div>
+      <div class="proactive-body">
+        <div class="proactive-text">
+          <h2 id="proactiveTitle">Pattern Found!</h2>
+          <p id="proactiveMessage"></p>
+        </div>
+        <div class="proactive-actions">
+          <button id="approveRoutineBtn" class="brutal-btn btn-lime" type="button">APPROVE ROUTINE</button>
+          <button id="dismissRoutineBtn" class="brutal-btn btn-white" type="button">NOT NOW</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MAIN GRID -->
+    <main class="main-grid">
+      <!-- LEFT: PHONE GATEWAY + COMMAND CONSOLE -->
+      <section class="card panel-phone">
+        <div class="panel-header">
+          <h2>PHONE GATEWAY</h2>
+          <span class="badge badge-blue">INTERFACE</span>
+        </div>
+
+        <div class="sensor-strip">
+          <span class="sensor-chip active" id="micChip">MIC: READY</span>
+          <span class="sensor-chip active" id="motionChip">MOTION: HOME</span>
+          <span class="sensor-chip active">ON-DEVICE AI</span>
+          <span class="sensor-chip">HA / MQTT</span>
+        </div>
+
+        <form id="commandForm" class="command-form">
+          <label class="mono-label" for="commandInput">GIVE VOICE / TEXT INSTRUCTION</label>
+          <div class="input-row">
+            <input
+              id="commandInput"
+              type="text"
+              class="brutal-input"
+              placeholder='e.g. "Turn on bedroom lights at 7 AM"'
+              autocomplete="off"
+            />
+            <button class="brutal-btn btn-yellow" type="submit">SEND</button>
+          </div>
+        </form>
+
+        <div class="quick-prompts">
+          <span class="mono-label">TRY REPEATING A HABIT (3x TRIGGERS SUGGESTION):</span>
+          <div class="prompt-grid">
+            <button class="brutal-btn btn-white quick-cmd" data-cmd="Turn on bedroom lights at 7 AM" data-device="lights" data-action="on" data-time="07:00" type="button">
+              💡 Bedroom Lights @ 7 AM
+            </button>
+            <button class="brutal-btn btn-white quick-cmd" data-cmd="Set thermostat to 22°C at 8 AM" data-device="thermostat" data-action="22°C" data-time="08:00" type="button">
+              🌡️ Thermostat 22°C @ 8 AM
+            </button>
+            <button class="brutal-btn btn-white quick-cmd" data-cmd="Brew coffee at 7:15 AM" data-device="coffee" data-action="brewing" data-time="07:15" type="button">
+              ☕ Brew Coffee @ 7:15 AM
+            </button>
+            <button class="brutal-btn btn-white quick-cmd" data-cmd="Lock front door at 11 PM" data-device="lock" data-action="locked" data-time="23:00" type="button">
+              🔒 Lock Door @ 11 PM
+            </button>
+          </div>
+        </div>
+
+        <div class="demo-shortcuts">
+          <button id="simulateDemoBtn" class="brutal-btn btn-lilac" type="button">
+            ⚡ DEMO: SIMULATE 3 MORNINGS
+          </button>
+          <button id="resetDemoBtn" class="brutal-btn btn-coral" type="button">
+            RESET
+          </button>
+        </div>
+      </section>
+
+      <!-- RIGHT: HOME DEVICES STATE -->
+      <section class="card panel-devices">
+        <div class="panel-header">
+          <h2>CONNECTED HOME</h2>
+          <span class="badge badge-yellow" id="deviceSummaryBadge">4 DEVICES</span>
+        </div>
+
+        <div class="devices-grid">
+          <div class="device-card" id="device-lights">
+            <div class="device-top">
+              <span class="device-name">BEDROOM LIGHTS</span>
+              <span class="status-pill off" id="status-lights">OFF</span>
+            </div>
+            <p class="device-meta" id="meta-lights">Waiting for instruction or routine</p>
+          </div>
+
+          <div class="device-card" id="device-thermostat">
+            <div class="device-top">
+              <span class="device-name">THERMOSTAT</span>
+              <span class="status-pill" id="status-thermostat">20°C</span>
+            </div>
+            <p class="device-meta" id="meta-thermostat">Eco baseline</p>
+          </div>
+
+          <div class="device-card" id="device-coffee">
+            <div class="device-top">
+              <span class="device-name">COFFEE MAKER</span>
+              <span class="status-pill off" id="status-coffee">IDLE</span>
+            </div>
+            <p class="device-meta" id="meta-coffee">Standby mode</p>
+          </div>
+
+          <div class="device-card" id="device-lock">
+            <div class="device-top">
+              <span class="device-name">FRONT DOOR LOCK</span>
+              <span class="status-pill off" id="status-lock">UNLOCKED</span>
+            </div>
+            <p class="device-meta" id="meta-lock">Daytime state</p>
+          </div>
+        </div>
+
+        <div class="context-note">
+          <strong>CONTEXT RULE:</strong> Automations only run when <code>OCCUPIED = YES</code> (for comfort routines) and the member's schedule matches.
+        </div>
+      </section>
+
+      <!-- BOTTOM LEFT: LEARNED ROUTINES & HABIT TRACKER -->
+      <section class="card panel-routines">
+        <div class="panel-header">
+          <h2>DISCOVERED &amp; LEARNED ROUTINES</h2>
+          <span class="badge badge-lime" id="routineCountBadge">0 ACTIVE</span>
+        </div>
+
+        <div id="routinesList" class="routines-list">
+          <div class="empty-state">
+            No routines learned yet. Repeat an action 3 times (or click <strong>Simulate 3 Mornings</strong>) to watch REMEMBER discover an unspoken habit.
+          </div>
+        </div>
+      </section>
+
+      <!-- BOTTOM RIGHT: PERSISTENT MEMORY LOG -->
+      <section class="card panel-memory">
+        <div class="panel-header">
+          <h2>PERSISTENT MEMORY LOG</h2>
+          <span class="badge badge-coral" id="memoryCountBadge">0 EVENTS</span>
+        </div>
+
+        <ul id="memoryLog" class="memory-log">
+          <li class="memory-item system">
+            <span class="mem-time">[BOOT]</span>
+            <span>REMEMBER initialized. Listening for user habits &amp; context...</span>
+          </li>
+        </ul>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
